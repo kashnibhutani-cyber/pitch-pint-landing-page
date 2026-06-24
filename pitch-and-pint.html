@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pitch &amp; Pint — Floodlit turf. Live screenings. Cold pints. Kalyan.</title>
+<meta name="description" content="Pitch & Pint: book a floodlit turf for football and cricket, then catch every match — football, F1, cricket, badminton — on the big screens, pint in hand." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pitch-900:#04130b; --pitch-800:#07190f; --pitch-700:#0c2417; --pitch-600:#123420;
+    --turf:#2fbf6e; --turf-soft:#7fe3a6;
+    --gold:#f6b53c; --gold-hi:#ffd479; --amber-1:#f7c24a; --amber-2:#e7902a;
+    --chalk:#f3f7f1; --foam:#fbf3df; --ink:#e8f1e9; --ink-dim:#9db5a4;
+    --line:rgba(243,247,241,.16);
+    --ff-display:'Anton',system-ui,sans-serif;
+    --ff-body:'Manrope',system-ui,sans-serif;
+    --ff-mono:'Space Mono',ui-monospace,monospace;
+    --maxw:1200px; --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--pitch-900);color:var(--ink);font-family:var(--ff-body);
+    line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  ::selection{background:var(--gold);color:var(--pitch-900)}
+  .wrap{width:min(100% - 2.4rem,var(--maxw));margin-inline:auto}
+
+  .turf-field{position:fixed;inset:0;z-index:-2;
+    background:radial-gradient(120% 90% at 12% -10%,rgba(246,181,60,.16),transparent 42%),
+      radial-gradient(120% 90% at 88% -12%,rgba(246,181,60,.13),transparent 44%),
+      linear-gradient(180deg,var(--pitch-800),var(--pitch-900) 60%)}
+  .turf-field::after{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(98deg,rgba(47,191,110,.045) 0 46px,transparent 46px 92px);
+    mix-blend-mode:screen;opacity:.6}
+
+  /* floodlight load curtain */
+  .flood{position:fixed;inset:0;z-index:120;background:#020a06;display:grid;place-items:center;gap:1.2rem;
+    transition:opacity .7s var(--ease),visibility .7s}
+  .flood__lamps{display:flex;gap:2.4rem}
+  .lamp{width:52px;height:14px;border-radius:3px;background:#1a2c20;position:relative}
+  .lamp::before{content:"";position:absolute;inset:2px;border-radius:2px;background:#3a4a3e}
+  .lamp.on::before{background:var(--gold-hi);box-shadow:0 0 26px 6px rgba(255,212,121,.85),0 0 60px 18px rgba(246,181,60,.35)}
+  .flood__txt{font-family:var(--ff-mono);font-size:.72rem;letter-spacing:.34em;color:var(--ink-dim);text-transform:uppercase}
+  html.flood-done .flood{opacity:0;visibility:hidden;pointer-events:none}
+
+  /* nav */
+  header.nav{position:fixed;top:0;left:0;right:0;z-index:90;
+    transition:background .4s var(--ease),backdrop-filter .4s,border-color .4s;border-bottom:1px solid transparent}
+  header.nav.scrolled{background:rgba(4,19,11,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav__in{display:flex;align-items:center;justify-content:space-between;padding:.95rem 0}
+  .brand{display:flex;align-items:baseline;gap:.5ch;font-family:var(--ff-display);font-size:1.35rem;
+    letter-spacing:.04em;text-transform:uppercase;line-height:1}
+  .brand .amp{color:var(--gold)}
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--turf);box-shadow:0 0 12px var(--turf);transform:translateY(-2px)}
+  .nav__links{display:flex;gap:2rem;align-items:center}
+  .nav__links a{font-size:.82rem;font-weight:600;letter-spacing:.02em;color:var(--ink-dim);position:relative;transition:color .25s}
+  .nav__links a:hover{color:var(--ink)}
+  .nav__links a::after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:var(--gold);transition:width .3s var(--ease)}
+  .nav__links a:hover::after{width:100%}
+
+  .btn{display:inline-flex;align-items:center;gap:.6ch;font-family:var(--ff-body);font-weight:700;font-size:.86rem;
+    letter-spacing:.02em;cursor:pointer;padding:.72rem 1.25rem;border-radius:999px;border:1.5px solid transparent;
+    transition:transform .2s var(--ease),box-shadow .25s,background .25s,color .25s,border-color .25s}
+  .btn--gold{background:var(--gold);color:#23170a;box-shadow:0 8px 30px rgba(246,181,60,.28)}
+  .btn--gold:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(246,181,60,.45)}
+  .btn--ghost{border-color:var(--line);color:var(--ink)}
+  .btn--ghost:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+  .btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--gold-hi);outline-offset:3px}
+
+  @keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.16)}}
+  .kenburns{animation:kb 26s ease-in-out infinite alternate}
+
+  /* hero */
+  .hero{position:relative;padding:8.5rem 0 4rem;min-height:100svh;display:flex;align-items:center;overflow:hidden}
+  .hero__media{position:absolute;inset:0;z-index:0}
+  .hero__img{position:absolute;inset:0;background-size:cover;background-position:center;
+    background-image:url('https://images.unsplash.com/photo-1517747614396-d21a78b850e8?auto=format&fit=crop&w=1920&q=80')}
+  .hero__scrim{position:absolute;inset:0;
+    background:radial-gradient(90% 70% at 80% -10%,rgba(246,181,60,.28),transparent 55%),
+      linear-gradient(100deg,rgba(4,19,11,.95) 0%,rgba(4,19,11,.78) 42%,rgba(4,19,11,.38) 100%),
+      linear-gradient(0deg,var(--pitch-900),transparent 30%)}
+  .hero__grid{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;gap:2.5rem;align-items:center;width:100%}
+  .eyebrow{font-family:var(--ff-mono);font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:.8ch}
+  .eyebrow .pip{width:8px;height:8px;border-radius:50%;background:var(--turf);box-shadow:0 0 10px var(--turf);animation:pip 1.8s ease-in-out infinite}
+  @keyframes pip{0%,100%{opacity:1}50%{opacity:.25}}
+  h1.hero__title{font-family:var(--ff-display);font-weight:400;text-transform:uppercase;font-size:clamp(3.4rem,9vw,7.2rem);
+    line-height:.86;letter-spacing:.005em;margin:1.1rem 0 1.4rem;text-shadow:0 4px 40px rgba(0,0,0,.5)}
+  h1.hero__title .l2{color:var(--gold);display:block;text-shadow:0 0 38px rgba(246,181,60,.4)}
+  .hero__sub{max-width:46ch;color:var(--ink);font-size:1.05rem;opacity:.95}
+  .hero__cta{display:flex;gap:.9rem;margin-top:1.9rem;flex-wrap:wrap}
+  .hero__stats{display:flex;gap:2.2rem;margin-top:2.6rem;flex-wrap:wrap}
+  .stat .n{font-family:var(--ff-display);font-size:1.9rem;color:var(--chalk);line-height:1}
+  .stat .l{font-family:var(--ff-mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim);margin-top:.35rem}
+
+  .pint{position:relative;justify-self:center;width:min(330px,80%);filter:drop-shadow(0 30px 50px rgba(0,0,0,.6))}
+  .pint svg{width:100%;height:auto;overflow:visible}
+  .pp-liquid{transform:translateY(252px)}
+  html.flood-done .pp-liquid{animation:fill 1.6s .35s var(--ease) forwards}
+  @keyframes fill{to{transform:translateY(0)}}
+  .pp-foam{animation:foamWobble 4s ease-in-out infinite}
+  @keyframes foamWobble{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  .pp-bubble{opacity:0}
+  html.flood-done .pp-bubble{animation:rise 3.2s linear infinite}
+  .pp-bubble.b2{animation-delay:.7s;animation-duration:3.8s}
+  .pp-bubble.b3{animation-delay:1.4s;animation-duration:2.8s}
+  .pp-bubble.b4{animation-delay:2.1s;animation-duration:4.1s}
+  .pp-bubble.b5{animation-delay:.3s;animation-duration:3.5s}
+  @keyframes rise{0%{transform:translateY(0);opacity:0}12%{opacity:.9}80%{opacity:.7}100%{transform:translateY(-150px);opacity:0}}
+  .pint__halo{position:absolute;inset:-20% -10% 0;z-index:-1;background:radial-gradient(50% 45% at 50% 38%,rgba(246,181,60,.4),transparent 70%)}
+
+  .mark{height:1px;background:var(--line);position:relative;margin:0}
+  .mark::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border:1px solid var(--line);border-radius:50%;background:var(--pitch-900)}
+  .mark::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:var(--turf);box-shadow:0 0 12px var(--turf)}
+
+  section{padding:6rem 0;position:relative}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;margin-bottom:2.8rem;flex-wrap:wrap}
+  .sec-kicker{font-family:var(--ff-mono);font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--turf-soft)}
+  h2.sec-title{font-family:var(--ff-display);font-weight:400;text-transform:uppercase;font-size:clamp(2.2rem,5.4vw,4rem);line-height:.92;letter-spacing:.01em;margin:.5rem 0 0}
+  h2.sec-title em{font-style:normal;color:var(--gold)}
+  .sec-note{max-width:34ch;color:var(--ink-dim);font-size:.95rem}
+
+  /* two halves — now photo-backed */
+  .halves{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+  .half{position:relative;border:1px solid var(--line);border-radius:20px;padding:2.4rem;overflow:hidden;min-height:440px;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    transition:transform .35s var(--ease),border-color .35s,box-shadow .35s}
+  .half__bg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0;transition:transform .6s var(--ease)}
+  .half:hover .half__bg{transform:scale(1.07)}
+  .half__scrim{position:absolute;inset:0;z-index:1;
+    background:linear-gradient(180deg,rgba(4,19,11,.25) 0%,rgba(4,19,11,.6) 45%,rgba(4,19,11,.94) 100%)}
+  .half>*{position:relative;z-index:2}
+  .half:hover{transform:translateY(-6px);border-color:rgba(246,181,60,.45);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .half__tag{font-family:var(--ff-mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+  .half h3{font-family:var(--ff-display);font-weight:400;text-transform:uppercase;font-size:2.1rem;letter-spacing:.01em;margin:.5rem 0 .7rem}
+  .half p{color:var(--ink);opacity:.92;margin:0 0 1.2rem}
+  .half ul{list-style:none;padding:0;margin:0 0 1.5rem;display:grid;gap:.55rem}
+  .half li{display:flex;gap:.7ch;font-size:.92rem}
+  .half li::before{content:"▸";color:var(--turf);font-size:.8rem;line-height:1.5}
+
+  /* LED ribbon */
+  .ribbon{overflow:hidden;border-block:1px solid var(--line);background:rgba(4,19,11,.6);padding:.7rem 0}
+  .ribbon__track{display:flex;gap:3rem;width:max-content;animation:scrollx 28s linear infinite;will-change:transform}
+  .ribbon:hover .ribbon__track{animation-play-state:paused}
+  @keyframes scrollx{to{transform:translateX(-50%)}}
+  .ribbon .item{font-family:var(--ff-mono);font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);display:flex;align-items:center;gap:.8ch;white-space:nowrap}
+  .ribbon .item b{color:var(--gold)}
+  .ribbon .live{display:inline-flex;align-items:center;gap:.5ch;color:#ff6b5e;font-weight:700}
+  .ribbon .live::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff6b5e;box-shadow:0 0 10px #ff6b5e;animation:pip 1.2s ease-in-out infinite}
+
+  /* fixtures board — photo-backed */
+  .board{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem}
+  .fix{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;min-height:280px;
+    display:flex;flex-direction:column;justify-content:flex-end;padding:1.4rem;
+    transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
+  .fix__bg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0;transition:transform .6s var(--ease)}
+  .fix:hover .fix__bg{transform:scale(1.08)}
+  .fix__scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(4,19,11,.15),rgba(4,19,11,.55) 50%,rgba(4,19,11,.95))}
+  .fix>*{position:relative;z-index:2}
+  .fix:hover{transform:translateY(-6px);border-color:rgba(246,181,60,.55);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  .fix__sport{font-family:var(--ff-mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--turf-soft)}
+  .fix__event{font-family:var(--ff-display);font-weight:400;text-transform:uppercase;font-size:1.3rem;line-height:.98;letter-spacing:.01em;margin-top:.4rem}
+  .fix__meta{font-family:var(--ff-mono);font-size:.74rem;color:var(--ink-dim);margin-top:.7rem;display:flex;justify-content:space-between}
+  .fix__meta .t{color:var(--gold)}
+  .fix--f1 .fix__scrim::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 0 60%,rgba(255,212,121,.25) 62%,transparent 64%);transform:translateX(-100%);animation:streak 4.5s ease-in-out infinite}
+  @keyframes streak{0%,60%{transform:translateX(-100%)}80%,100%{transform:translateX(100%)}}
+
+  /* VIBE — video reel + photo cards */
+  .vibe{display:grid;grid-template-columns:1.5fr 1fr;gap:1.1rem;align-items:stretch}
+  .reel{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;min-height:360px;display:flex;align-items:flex-end}
+  .reel__vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .reel__scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(4,19,11,.2),rgba(4,19,11,.55) 55%,rgba(4,19,11,.92))}
+  .reel__body{position:relative;z-index:2;padding:2.3rem}
+  .reel__tag{font-family:var(--ff-mono);font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);display:inline-flex;align-items:center;gap:.6ch}
+  .reel__tag::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff6b5e;box-shadow:0 0 10px #ff6b5e;animation:pip 1.2s ease-in-out infinite}
+  .reel h3{font-family:var(--ff-display);font-weight:400;text-transform:uppercase;font-size:clamp(2rem,4vw,3.1rem);line-height:.92;margin:.5rem 0 .7rem}
+  .reel h3 em{font-style:normal;color:var(--gold)}
+  .reel p{color:var(--ink);opacity:.9;max-width:40ch;margin:0}
+  .vibe__col{display:grid;gap:1.1rem}
+  .pcard{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;min-height:170px;display:flex;align-items:flex-end;transition:transform .3s var(--ease),border-color .3s}
+  .pcard__bg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0;transition:transform .6s var(--ease)}
+  .pcard:hover .pcard__bg{transform:scale(1.08)}
+  .pcard__scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(4,19,11,.1),rgba(4,19,11,.85))}
+  .pcard__body{position:relative;z-index:2;padding:1.5rem}
+  .pcard:hover{transform:translateY(-5px);border-color:rgba(246,181,60,.45)}
+  .pcard .k{font-family:var(--ff-mono);font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--turf-soft)}
+  .pcard .v{font-family:var(--ff-display);font-size:1.6rem;text-transform:uppercase;line-height:1;margin-top:.3rem}
+
+  /* GALLERY mosaic */
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:200px;gap:1rem}
+  .tile{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .tile img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+  .tile:hover img{transform:scale(1.1)}
+  .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(4,19,11,.85));pointer-events:none}
+  .tile span{position:absolute;left:1rem;bottom:.9rem;z-index:2;font-family:var(--ff-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--chalk)}
+  .tile.wide{grid-column:span 2}
+  .tile.tall{grid-row:span 2}
+
+  /* menu */
+  .menu{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+  .menu__col h3{font-family:var(--ff-display);font-weight:400;text-transform:uppercase;font-size:1.5rem;letter-spacing:.04em;color:var(--gold);margin:0 0 1.2rem;display:flex;align-items:center;gap:.7ch}
+  .menu__col h3 span{height:1px;flex:1;background:var(--line)}
+  .menu__row{display:flex;align-items:baseline;gap:.8ch;padding:.7rem 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+  .menu__row .name{font-weight:600}
+  .menu__row .lead{flex:1;border-bottom:1px dotted var(--line);transform:translateY(-3px);opacity:.5}
+  .menu__row .price{font-family:var(--ff-mono);color:var(--gold);font-weight:700}
+  .menu__row .desc{display:block;width:100%;color:var(--ink-dim);font-size:.82rem;margin-top:.15rem}
+
+  /* book */
+  .book{position:relative;border:1px solid rgba(246,181,60,.35);border-radius:26px;padding:clamp(2.4rem,5vw,4.5rem);text-align:center;overflow:hidden}
+  .book__bg{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;
+    background-image:url('https://images.unsplash.com/photo-1517747614396-d21a78b850e8?auto=format&fit=crop&w=1600&q=80')}
+  .book__scrim{position:absolute;inset:0;z-index:1;background:radial-gradient(100% 120% at 50% 0%,rgba(246,181,60,.2),transparent 60%),linear-gradient(180deg,rgba(4,19,11,.78),rgba(4,19,11,.9))}
+  .book>*{position:relative;z-index:2}
+  .book h2{font-family:var(--ff-display);font-weight:400;text-transform:uppercase;font-size:clamp(2.4rem,6vw,5rem);line-height:.9;margin:0 0 1rem}
+  .book h2 em{font-style:normal;color:var(--gold)}
+  .book p{color:var(--ink);max-width:48ch;margin:0 auto 2rem}
+  .book__cta{display:flex;gap:.9rem;justify-content:center;flex-wrap:wrap}
+
+  footer{padding:4rem 0 3rem;border-top:1px solid var(--line);margin-top:5rem}
+  .foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:2rem}
+  .foot h4{font-family:var(--ff-mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--turf-soft);margin:0 0 1rem}
+  .foot p,.foot a{color:var(--ink-dim);font-size:.9rem;margin:.2rem 0;display:block}
+  .foot a:hover{color:var(--gold)}
+  .foot__brand{font-family:var(--ff-display);font-size:1.6rem;text-transform:uppercase;letter-spacing:.04em}
+  .foot__brand .amp{color:var(--gold)}
+  .foot__bottom{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--line);font-family:var(--ff-mono);font-size:.72rem;letter-spacing:.06em;color:var(--ink-dim)}
+
+  .js .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+  .js .reveal.in{opacity:1;transform:none}
+  .js .reveal[data-d="1"]{transition-delay:.08s}
+  .js .reveal[data-d="2"]{transition-delay:.16s}
+  .js .reveal[data-d="3"]{transition-delay:.24s}
+  .js .reveal[data-d="4"]{transition-delay:.32s}
+
+  @media (max-width:880px){
+    .nav__links a:not(.nav-cta){display:none}
+    .hero__grid{grid-template-columns:1fr;gap:1rem}
+    .pint{grid-row:1;width:min(210px,52%);margin-bottom:.5rem}
+    .halves,.menu,.vibe{grid-template-columns:1fr}
+    .board{grid-template-columns:1fr 1fr}
+    .gallery{grid-template-columns:repeat(2,1fr);grid-auto-rows:160px}
+    .tile.wide{grid-column:span 2}
+    .foot{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:520px){
+    .board{grid-template-columns:1fr}
+    .foot{grid-template-columns:1fr}
+    .hero{padding-top:7rem}
+    .tile.tall{grid-row:span 1}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    .pp-liquid{transform:none}
+    .js .reveal{opacity:1!important;transform:none!important}
+    html.flood-done .flood,.flood{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="turf-field" aria-hidden="true"></div>
+
+<div class="flood" id="flood" aria-hidden="true">
+  <div class="flood__lamps">
+    <span class="lamp"></span><span class="lamp"></span><span class="lamp"></span><span class="lamp"></span>
+  </div>
+  <div class="flood__txt">Switching on the floodlights…</div>
+</div>
+
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="#top" aria-label="Pitch and Pint home">PITCH<span class="amp">&amp;</span>PINT<span class="dot" aria-hidden="true"></span></a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="#turf">The Turf</a>
+      <a href="#screenings">Screenings</a>
+      <a href="#vibe">The Vibe</a>
+      <a href="#menu">Menu</a>
+      <a class="btn btn--gold nav-cta" href="#book">Book a slot</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero__media" aria-hidden="true">
+      <div class="hero__img kenburns"></div>
+      <div class="hero__scrim"></div>
+    </div>
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow reveal"><span class="pip" aria-hidden="true"></span>Floodlit turf · Live screenings · Cold pints — Kalyan</p>
+        <h1 class="hero__title reveal" data-d="1">Play the pitch.<span class="l2">Pour the pint.</span></h1>
+        <p class="hero__sub reveal" data-d="2">A turf you can actually book and a bar that never misses a match. Football and cricket under the lights — then F1, badminton, cricket and football on the big screens, pint in hand.</p>
+        <div class="hero__cta reveal" data-d="3">
+          <a class="btn btn--gold" href="#book">Book the turf →</a>
+          <a class="btn btn--ghost" href="#screenings">What's on tonight</a>
+        </div>
+        <div class="hero__stats reveal" data-d="4">
+          <div class="stat"><div class="n">11pm</div><div class="l">Last whistle</div></div>
+          <div class="stat"><div class="n">4</div><div class="l">Big screens</div></div>
+          <div class="stat"><div class="n">5-a-side</div><div class="l">+ cricket nets</div></div>
+        </div>
+      </div>
+
+      <div class="pint reveal" data-d="2" aria-hidden="true">
+        <span class="pint__halo"></span>
+        <svg viewBox="0 0 220 320" role="img" aria-label="A pint of golden beer filling up">
+          <defs>
+            <clipPath id="glassClip"><path d="M56 38 L164 38 L146 276 Q145 282 138 282 L82 282 Q75 282 74 276 Z"/></clipPath>
+            <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--amber-1)"/><stop offset="1" stop-color="var(--amber-2)"/></linearGradient>
+            <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(255,255,255,.45)"/><stop offset=".2" stop-color="rgba(255,255,255,.08)"/><stop offset=".8" stop-color="rgba(255,255,255,.05)"/><stop offset="1" stop-color="rgba(255,255,255,.3)"/></linearGradient>
+          </defs>
+          <g clip-path="url(#glassClip)">
+            <g class="pp-liquid">
+              <rect x="40" y="70" width="150" height="250" fill="url(#amber)"/>
+              <circle class="pp-bubble b1" cx="92" cy="250" r="3.2" fill="rgba(255,240,200,.9)"/>
+              <circle class="pp-bubble b2" cx="120" cy="245" r="2.4" fill="rgba(255,240,200,.85)"/>
+              <circle class="pp-bubble b3" cx="105" cy="258" r="2.8" fill="rgba(255,240,200,.8)"/>
+              <circle class="pp-bubble b4" cx="135" cy="252" r="2" fill="rgba(255,240,200,.9)"/>
+              <circle class="pp-bubble b5" cx="80" cy="240" r="2.2" fill="rgba(255,240,200,.85)"/>
+              <g class="pp-foam">
+                <ellipse cx="110" cy="70" rx="54" ry="15" fill="var(--foam)"/>
+                <ellipse cx="80" cy="64" rx="16" ry="13" fill="var(--foam)"/>
+                <ellipse cx="110" cy="61" rx="18" ry="14" fill="#fff"/>
+                <ellipse cx="140" cy="65" rx="15" ry="12" fill="var(--foam)"/>
+              </g>
+            </g>
+          </g>
+          <path d="M56 38 L164 38 L146 276 Q145 282 138 282 L82 282 Q75 282 74 276 Z" fill="url(#glass)" stroke="rgba(255,255,255,.55)" stroke-width="2.5"/>
+          <path d="M48 30 L172 30 L168 44 L52 44 Z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.45)" stroke-width="2"/>
+          <line x1="66" y1="60" x2="60" y2="250" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M164 90 q40 6 40 60 q0 54 -40 60" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="mark" aria-hidden="true"></div></div>
+
+  <!-- TURF / TWO HALVES -->
+  <section id="turf">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="sec-kicker reveal">01 — The whole point of the name</p>
+          <h2 class="sec-title reveal" data-d="1">Two halves.<br><em>One ground.</em></h2>
+        </div>
+        <p class="sec-note reveal" data-d="2">One side is yours to play on. The other pulls the coldest pour in the neighbourhood while the match plays out overhead. Same ground, both halves.</p>
+      </div>
+
+      <div class="halves">
+        <article class="half reveal" data-d="1">
+          <div class="half__bg" style="background-image:url('https://images.unsplash.com/photo-1517747614396-d21a78b850e8?auto=format&fit=crop&w=1200&q=80')"></div>
+          <div class="half__scrim"></div>
+          <p class="half__tag">The Pitch</p>
+          <h3>Book the turf</h3>
+          <p>Floodlit, FIFA-spec artificial grass that plays just as well at midnight as it does at noon.</p>
+          <ul>
+            <li>5-a-side &amp; 7-a-side football</li>
+            <li>Box-cricket &amp; nets with a bowling machine</li>
+            <li>Bibs, balls and stumps on the house</li>
+            <li>Slots from 6am to 11pm, book by the hour</li>
+          </ul>
+          <div><a class="btn btn--gold" href="#book">Reserve a slot →</a></div>
+        </article>
+
+        <article class="half reveal" data-d="2">
+          <div class="half__bg" style="background-image:url('https://images.unsplash.com/photo-1615332579037-3c44b3660b53?auto=format&fit=crop&w=1200&q=80')"></div>
+          <div class="half__scrim"></div>
+          <p class="half__tag">The Pint</p>
+          <h3>Pull up a stool</h3>
+          <p>Walk off the pitch and onto a bar stool. Every fixture, every series, every Grand Prix — on screens you can actually see.</p>
+          <ul>
+            <li>Four big screens + a wall projector for finals</li>
+            <li>Draught on tap, kept properly cold</li>
+            <li>Plates built for sharing at half-time</li>
+            <li>No cover charge on match nights, ever</li>
+          </ul>
+          <div><a class="btn btn--ghost" href="#menu">See the menu →</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENINGS -->
+  <section id="screenings" style="padding-top:1rem">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="sec-kicker reveal">02 — On the big screens</p>
+          <h2 class="sec-title reveal" data-d="1">If it's on,<br><em>it's on here.</em></h2>
+        </div>
+        <p class="sec-note reveal" data-d="2">Football, F1, cricket and badminton — group stages to Grand Prix to grand finals. Pull up before kickoff; the good seats go fast.</p>
+      </div>
+    </div>
+
+    <div class="ribbon reveal" aria-hidden="true">
+      <div class="ribbon__track">
+        <span class="item"><span class="live">Live</span> World Cup 2026 — Round of 16</span>
+        <span class="item"><b>F1</b> Austrian GP — Lights out 6:30pm</span>
+        <span class="item"><b>Cricket</b> India vs England — 1st T20I</span>
+        <span class="item"><b>Badminton</b> Indonesia Open — Semis</span>
+        <span class="item"><b>Football</b> El Clásico replay night</span>
+        <span class="item"><span class="live">Live</span> World Cup 2026 — Round of 16</span>
+        <span class="item"><b>F1</b> Austrian GP — Lights out 6:30pm</span>
+        <span class="item"><b>Cricket</b> India vs England — 1st T20I</span>
+        <span class="item"><b>Badminton</b> Indonesia Open — Semis</span>
+        <span class="item"><b>Football</b> El Clásico replay night</span>
+      </div>
+    </div>
+
+    <div class="wrap" style="margin-top:2.4rem">
+      <div class="board">
+        <article class="fix reveal" data-d="1">
+          <div class="fix__bg" style="background-image:url('https://images.unsplash.com/photo-1570498839593-e565b39455fc?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="fix__scrim"></div>
+          <p class="fix__sport">Football</p>
+          <p class="fix__event">World Cup 2026 Round of 16</p>
+          <div class="fix__meta"><span>Tonight</span><span class="t">9:30 PM</span></div>
+        </article>
+        <article class="fix fix--f1 reveal" data-d="2">
+          <div class="fix__bg" style="background-image:url('https://images.unsplash.com/photo-1699138346782-8a8b211c3da2?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="fix__scrim"></div>
+          <p class="fix__sport">Formula 1</p>
+          <p class="fix__event">Austrian Grand Prix</p>
+          <div class="fix__meta"><span>Sun</span><span class="t">6:30 PM</span></div>
+        </article>
+        <article class="fix reveal" data-d="3">
+          <div class="fix__bg" style="background-image:url('https://images.unsplash.com/photo-1624193822910-a73257ce9e44?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="fix__scrim"></div>
+          <p class="fix__sport">Cricket</p>
+          <p class="fix__event">India vs England 1st T20I</p>
+          <div class="fix__meta"><span>Fri</span><span class="t">7:00 PM</span></div>
+        </article>
+        <article class="fix reveal" data-d="4">
+          <div class="fix__bg" style="background-image:url('https://images.unsplash.com/photo-1722087642932-9b070e9a066e?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="fix__scrim"></div>
+          <p class="fix__sport">Badminton</p>
+          <p class="fix__event">Indonesia Open Semis</p>
+          <div class="fix__meta"><span>Sat</span><span class="t">2:00 PM</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="mark" aria-hidden="true"></div></div>
+
+  <!-- VIBE w/ video -->
+  <section id="vibe">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="sec-kicker reveal">03 — Match-night energy</p>
+          <h2 class="sec-title reveal" data-d="1">Loud when it<br><em>needs to be.</em></h2>
+        </div>
+        <p class="sec-note reveal" data-d="2">Floodlights humming, foam on the lip, a whole room holding its breath for a penalty. That's a Tuesday here.</p>
+      </div>
+
+      <div class="vibe">
+        <div class="reel reveal" data-d="1">
+          <video class="reel__vid" autoplay muted loop playsinline
+                  poster="https://images.pexels.com/videos/3290341/free-video-3290341.jpg?auto=compress&cs=tinysrgb&w=1600">
+            <source src="https://videos.pexels.com/video-files/3290341/3290341-hd_1920_1080_25fps.mp4" type="video/mp4">
+            <source src="https://videos.pexels.com/video-files/3290341/3290341-uhd_2560_1440_25fps.mp4" type="video/mp4">
+          </video>
+          <div class="reel__scrim"></div>
+          <div class="reel__body">
+            <span class="reel__tag">Pouring now</span>
+            <h3>From kickoff to <em>last call.</em></h3>
+            <p>Sweat it out on the turf, then settle in for the late game. The floodlights stay on, the taps stay cold, and nobody's rushing you out before extra time.</p>
+          </div>
+        </div>
+        <div class="vibe__col">
+          <div class="pcard reveal" data-d="2">
+            <div class="pcard__bg" style="background-image:url('https://images.unsplash.com/photo-1671368913134-c211bc02487f?auto=format&fit=crop&w=900&q=80')"></div>
+            <div class="pcard__scrim"></div>
+            <div class="pcard__body"><div class="k">Match nights</div><div class="v">120 seats, one roar</div></div>
+          </div>
+          <div class="pcard reveal" data-d="3">
+            <div class="pcard__bg" style="background-image:url('https://images.unsplash.com/photo-1579065436839-f2bb127c5606?auto=format&fit=crop&w=900&q=80')"></div>
+            <div class="pcard__scrim"></div>
+            <div class="pcard__body"><div class="k">On tap</div><div class="v">The coldest pour</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section style="padding-top:1rem">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="sec-kicker reveal">04 — The place</p>
+          <h2 class="sec-title reveal" data-d="1">A look<br><em>around.</em></h2>
+        </div>
+        <p class="sec-note reveal" data-d="2">Green underfoot, gold in the glass, the game on every wall.</p>
+      </div>
+
+      <div class="gallery reveal">
+        <div class="tile wide tall"><img loading="lazy" src="https://images.unsplash.com/photo-1517747614396-d21a78b850e8?auto=format&fit=crop&w=1100&q=80" alt="Floodlit turf at night"><span>Floodlit turf</span></div>
+        <div class="tile"><img loading="lazy" src="https://images.unsplash.com/photo-1615332579037-3c44b3660b53?auto=format&fit=crop&w=700&q=80" alt="A beer being poured"><span>The pour</span></div>
+        <div class="tile"><img loading="lazy" src="https://images.unsplash.com/photo-1671368913134-c211bc02487f?auto=format&fit=crop&w=700&q=80" alt="Crowd watching the match at the bar"><span>Match night</span></div>
+        <div class="tile wide"><img loading="lazy" src="https://images.unsplash.com/photo-1624193822910-a73257ce9e44?auto=format&fit=crop&w=1000&q=80" alt="Cricket out in the middle"><span>Out in the middle</span></div>
+        <div class="tile"><img loading="lazy" src="https://images.unsplash.com/photo-1570498839593-e565b39455fc?auto=format&fit=crop&w=700&q=80" alt="Ball on the pitch"><span>Kickoff</span></div>
+        <div class="tile"><img loading="lazy" src="https://images.unsplash.com/photo-1579065436839-f2bb127c5606?auto=format&fit=crop&w=700&q=80" alt="A cold pint"><span>Cheers</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="sec-kicker reveal">05 — Pints &amp; plates</p>
+          <h2 class="sec-title reveal" data-d="1">Half-time<br><em>fuel.</em></h2>
+        </div>
+        <p class="sec-note reveal" data-d="2">A short, sharp menu built for sharing between overs. Prices in ₹, taxes included, no surprises on the bill.</p>
+      </div>
+      <div class="menu">
+        <div class="menu__col reveal" data-d="1">
+          <h3>On Tap <span></span></h3>
+          <div class="menu__row"><span class="name">House Lager</span><span class="lead"></span><span class="price">₹220</span><span class="desc">Crisp, cold, gone by the second half.</span></div>
+          <div class="menu__row"><span class="name">Hazy IPA</span><span class="lead"></span><span class="price">₹290</span><span class="desc">Big citrus, soft bitterness.</span></div>
+          <div class="menu__row"><span class="name">Stout</span><span class="lead"></span><span class="price">₹280</span><span class="desc">Dark, creamy, for the long games.</span></div>
+          <div class="menu__row"><span class="name">The Pitcher (1.5L)</span><span class="lead"></span><span class="price">₹780</span><span class="desc">For the table. Share the win or the loss.</span></div>
+        </div>
+        <div class="menu__col reveal" data-d="2">
+          <h3>Off the Grill <span></span></h3>
+          <div class="menu__row"><span class="name">Loaded Turf Fries</span><span class="lead"></span><span class="price">₹260</span><span class="desc">Cheese, jalapeño, the works.</span></div>
+          <div class="menu__row"><span class="name">Tandoori Wings</span><span class="lead"></span><span class="price">₹320</span><span class="desc">Six pieces, smoky, sticky.</span></div>
+          <div class="menu__row"><span class="name">Paneer Tikka Sliders</span><span class="lead"></span><span class="price">₹290</span><span class="desc">Three to a basket.</span></div>
+          <div class="menu__row"><span class="name">The Full-Time Platter</span><span class="lead"></span><span class="price">₹540</span><span class="desc">Everything above, one tray.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOK -->
+  <section id="book">
+    <div class="wrap">
+      <div class="book reveal">
+        <div class="book__bg kenburns" aria-hidden="true"></div>
+        <div class="book__scrim" aria-hidden="true"></div>
+        <h2>Grab your <em>slot.</em></h2>
+        <p>Block the turf for your squad or just claim a stool before the big game. Either way — get in before kickoff.</p>
+        <div class="book__cta">
+          <a class="btn btn--gold" href="tel:+910000000000">Call to book →</a>
+          <a class="btn btn--ghost" href="https://wa.me/910000000000">WhatsApp us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="foot__brand">PITCH<span class="amp">&amp;</span>PINT</div>
+        <p style="margin-top:.8rem">Floodlit turf. Live screenings. Cold pints. The game never leaves.</p>
+      </div>
+      <div><h4>Find us</h4><p>Khadakpada Junction</p><p>Kalyan (W), Maharashtra</p><a href="#">Get directions</a></div>
+      <div><h4>Hours</h4><p>Turf — 6am to 11pm</p><p>Bar — 12pm to 1am</p><p>Match nights — late</p></div>
+      <div><h4>Holler</h4><a href="#">@pitchandpint</a><a href="#">WhatsApp</a><a href="#">hello@pitchandpint.in</a></div>
+    </div>
+    <div class="foot__bottom">
+      <span>© 2026 Pitch &amp; Pint — Kalyan</span>
+      <span>Play responsibly · Drink responsibly</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.documentElement.classList.remove('no-js');
+  document.documentElement.classList.add('js');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  (function flood(){
+    const root = document.documentElement;
+    if(reduce){ root.classList.add('flood-done'); return; }
+    document.querySelectorAll('.lamp').forEach((l,i)=> setTimeout(()=> l.classList.add('on'), 220 + i*160));
+    setTimeout(()=> root.classList.add('flood-done'), 1500);
+  })();
+
+  const nav = document.getElementById('nav');
+  const onScroll = ()=> nav.classList.toggle('scrolled', window.scrollY > 40);
+  onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
+
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  }, {threshold:.16, rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
+
+  // respect reduced motion for the video
+  if(reduce){ document.querySelectorAll('video').forEach(v=>{ v.removeAttribute('autoplay'); v.pause(); }); }
+</script>
+</body>
+</html>
